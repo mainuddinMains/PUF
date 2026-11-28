@@ -36,7 +36,7 @@ It keeps running even if you close VS Code. It stops if the computer shuts down,
 
 A **PUF (Physical Unclonable Function)** is a physical pattern, here a random fractal, that can't be copied. Each one acts as a unique fingerprint. The code photographs these patterns and checks whether a new photo matches a registered PUF, and which one. It works in two stages:
 
-1. **Classification:** a ResNet50 classifier predicts which of about 1300 registered PUFs an image belongs to, and gives its top‑k candidates.
+1. **Classification:** a ResNet50 classifier predicts which registered PUF an image belongs to (1100 after initial training, 1300 after adding 200 new PUFs), and gives its top‑k candidates.
 2. **Verification:** each candidate is compared to the query pixel by pixel using FSIM (a feature-similarity score), with the image rotated through 360°. This confirms the match and helps catch fakes.
 
 The "dynamic" part of the paper's title means new PUFs can be added later without retraining the whole network. The backbone is frozen and only the final classifier layer is retrained on stored CNN features.
