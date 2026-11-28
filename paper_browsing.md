@@ -202,3 +202,135 @@ Done by the class `CLassOnlyDataset` (line 363).
 3. `classification.py` runs the batch through the model and returns 1100 scores per image.  
 4. `train_class_only_init.py` checks how wrong the scores are and adjusts the model.  
 5. Repeat about 85,000 times.  
+
+
+## Testing the model
+
+To see the model's output, we need a **test set**: new images plus an answer key.
+Testing on the training images would be too easy, because the model has already seen them.
+
+### Step 4: make the test set (`generate_test_set.py`)
+For each chosen PUF, it creates **20 altered copies** of the original photo:
+- **10 rotated** to angles the model never trained on
+- **10 brightness-changed** (darker or lighter)
+### Which code creates the test images? (`generate_test_set.py`)
+
+All of it is in the `generate()` function. It goes through every PUF photo in `data/all_rgb/` and makes 20 copies.
+
+#### Rotation angles (lines 22-36)
+```python
+rotation_angles = np.arange(180) * (360/180)          # 0°, 2°, 4° … 358°
+rotation_angles = rotation_angles[1:15] + rotation_angles[16:30] + ...
+```
+Makes a list of angles in 2° steps, then **removes 0°, 30°, 60° … 330°**, the angles used in training.
+So the test only uses angles the model never trained on.
+
+#### 10 rotated copies (lines 70-92)
+```python
+slected_angles = random.sample(rotation_angles, 10)                  # pick 10 random angles
+for angle in slected_angles:
+    im_rgb_rotated = transform.rotate(im_rgb_copy, angle, mode="edge")  # rotate the photo
+    annotations[im_cnt]["label"] = label                              # write the answer
+    io.imsave(im_rotated_path, im_rgb_rotated)                        # save into rotation/
+```
+
+#### 10 brightness copies (lines 94-115)
+```python
+for i in range(10):
+    gamma = np.random.uniform(0.5, 1.5)                               # random brightness amount
+    im_rgb_brightness = adjust_gamma(im_rgb_copy, gamma)              # make it lighter or darker
+    annotations[im_cnt]["label"] = label                              # write the answer
+    io.imsave(im_brightness_path, im_rgb_brightness)                  # save into brightness/
+```
+`gamma` below 1 makes the image **lighter**, above 1 makes it **darker**, and 1 leaves it unchanged.
+
+
+#### The answer key
+- **Lines 62-65:** set the correct answer (`label`). PUFs 0–1299 keep their own number; fakes (over 1299) get **−1** = "not registered".
+- Every copy's path and label is saved in `test_smaller.json` (line 185).
+It also writes an **answer key** (`test_smaller.json`) saying which PUF each test image really is.
+
+### Step 5: run the test (`test_all_pipeline.py`)
+For each test image:
+1. **Model:** gives its **top 5 guesses** (which PUF it thinks it is).
+2. **FSIM check:** compares the photo with the stored image of each guess, rotated through 360°, and picks the best match.
+3. **Record:** saves the true PUF, the guesses and the similarity scores to a CSV file.
+
+At the end it prints the **accuracy**: how many test images were recognized correctly.
+
+### Which code runs the test? (`test_all_pipeline.py`)
+
+#### 1. Settings
+```python
+38  parser.add_argument('--load_model', ...)                   # which .pth file to test
+40  parser.add_argument('--num_classes', default=1300, ...)    # how many PUFs the model knows
+41  parser.add_argument('--top_k', default=5, ...)             # how many guesses to take
+```
+
+#### 2. Load the test images
+```python
+53  test_root = TEST_PATH / "test_smaller.json"                # the answer key from step 4
+...
+63  dataset = CLassOnlyTestDataset(first_classes=args.num_classes,   # create the test dataset
+64                                 anno_path=test_root,               # using the answer key
+65                                 transform=transform_train,         # resize to 448×448
+66                                 im_type="PUF_render_bg")           # which image path to read
+...
+75  loader = DataLoader(dataset, batch_size=batch_size, ...)  # split into batches of 32
+```
+
+#### 3. Load the trained model
+```python
+78  classNet = Classification(num_class=args.num_classes)      # build an empty model
+...
+91  classNet.load_state_dict(torch.load(args.load_model))      # fill it with the .pth file
+...
+95  classNet.eval()                                            # test mode (no learning)
+```
+
+#### 4. Model gives its top 5 guesses
+```python
+107  predictions = classNet(im_batch)                          # 1100 scores per image
+108  outputs = sm(predictions)                                 # scores → probabilities
+109  probs, predictions = torch.max(outputs, 1)                # best guess + confidence
+110  probs_k, predictions_k = torch.topk(outputs, args.top_k)  # top 5 guesses
+```
+
+#### 5. FSIM check on each guess
+```python
+152  for p_k in prediction_k:                                              # for each of the 5 guesses
+153      data_base_im = io.imread(str(RENDER_BG_SAVE_ALL / (str(p_k) + ".jpg")))   # load its stored clean image
+154      data_base_im = transform.resize(data_base_im, (448, 448))         # resize to 448×448
+...
+163      _, similarity = fsim_360(im=input_im, target=data_base_im, angle_thre=5)  # FSIM, rotating every 5°
+164      sims.append(similarity)                                           # keep the score
+165  sim_ind = np.argmax(sims)                                             # guess with the best FSIM score
+```
+
+#### 6. Record the result
+```python
+186  with open(RESULT_PATH / "test_result_new_fsim_tesst.csv", "a+") as f:   # open the results file
+...
+189      valwriter.writerow([label, prediction, prediction_k.tolist(), p, sims])   # true PUF, guess, top 5, confidence, FSIM scores
+```
+
+#### 7. Accuracy
+```python
+192  if label == prediction:                                   # model's guess is right
+193      if p>0.7:                                             # and it is more than 70% confident
+194          correct_pred += 1                                 # count as correct
+...
+198  accuracy = (correct_pred * 100.0) / total_pred            # % of correct answers
+199  print("train accuracy is: %", accuracy)                   # show the result
+```
+
+> Notes:
+> - Lines 118-132 and 167-182 are inside `"""` quotes, so they are switched off (old code).
+> - The printed accuracy uses only the **model's first guess** (line 192). The FSIM choice (line 165) is saved in the CSV but not used for accuracy, because line 166 (`#prediction = predictions_k[sim_ind]`) is commented out.
+>
+
+### In short
+| Step | Like… | Output |
+|---|---|---|
+| 4. Make test set | Writing the exam | Test images + answer key |
+| 5. Run test | Taking the exam | Guesses, scores and accuracy |
