@@ -146,6 +146,10 @@ The adjustments get slightly smaller each epoch, so learning becomes more carefu
 
 ## Which code does what (training from the beginning)
 
+* When you read this section for better undustading open `GitHub` you can check the code lines
+ 
+https://github.com/Seven-year-promise/PUF_authentication  
+
 ### 1. `config.py`: where files are
 | Code_Lines | What it does |
 |---|---|
