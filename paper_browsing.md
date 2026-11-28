@@ -31,3 +31,33 @@ It keeps running even if you close VS Code. It stops if the computer shuts down,
 
 - **Final accuracy:** about 98% on training images and about 90% on the validation check. The authors got about 99% on both. My model learned a bit more slowly, but it reached a similar level.
 - **Trained model:** 25 `.pth` files saved in `results/class_init_mine/`, one every 100 epochs. The final one is `class_init_2500.pth`.
+
+# What it does
+
+A **PUF (Physical Unclonable Function)** is a physical pattern, here a random fractal, that can't be copied. Each one acts as a unique fingerprint. The code photographs these patterns and checks whether a new photo matches a registered PUF, and which one. It works in two stages:
+
+1. **Classification:** a ResNet50 classifier predicts which of about 1300 registered PUFs an image belongs to, and gives its top‑k candidates.
+2. **Verification:** each candidate is compared to the query pixel by pixel using FSIM (a feature-similarity score), with the image rotated through 360°. This confirms the match and helps catch fakes.
+
+The "dynamic" part of the paper's title means new PUFs can be added later without retraining the whole network. The backbone is frozen and only the final classifier layer is retrained on stored CNN features.
+
+## Pipeline and key files
+| Step | File | Purpose |
+|---|---|---|
+| Preprocess | `render_bg.py`, `util.py` | Removes the background, normalizes brightness, finds the circle center and edges |
+| Data loading | `Dataloader.py` | Datasets for training, feature-based adding and testing, plus augmentation |
+| Model | `classification.py` | ResNet18/50 and CNN classifier definitions |
+| Initial training | `train_class_only_init.py` | Trains the base model |
+| Adding PUFs | `train_class_only_add.py` | Adds new classes one at a time, retraining only the classifier head until validation accuracy reaches `--acc_thre` |
+| Test set | `generate_test_set.py` | Makes test images with rotation and brightness changes (blur, noise and resolution code is present but switched off) |
+| Testing | `test_all_pipeline.py` | Runs top‑k classification, then FSIM re-ranking |
+| Similarity | `PixelWiseSim.py`, `class_by_similarity.py`, `compare_img.py` | Similarity metrics |
+| Analysis | `im_histgram.py`, `draw_epoch.py` | Histograms and loss curves |
+| Paths | `config.py` | All data and result paths in one place |
+
+## Data and results
+- **`data/`** has 1850 PUF images in four versions: `all_rgb` (original color), `all` (grayscale), `all_no_bg` (background removed) and `all_render_bg` (fully preprocessed), plus JSON annotations.
+- **`results/`** has training and validation loss CSVs and the test-result CSVs (top‑1 to top‑5, with and without FSIM). No trained model weights (`.pth`) are included.
+
+# Let's understand how the model gets trained 
+
