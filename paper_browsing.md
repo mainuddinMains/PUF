@@ -93,3 +93,45 @@ The list of which PUF belongs to which group is in `data/annotations/` (`train.j
 
 # Let's understand how the model gets trained 
 
+1. Prepared the computer  
+Created a Python 3.9 environment in .venv/, because the project needs older package versions than your system's Python 3.12.  
+Installed PyTorch 1.12.1 with GPU support, so training on your RTX 3060.
+
+  ## How the model is trained
+
+The script `train_class_only_init.py` teaches the model to recognize 1100 PUFs.
+
+### 1. Start with a pre-trained model
+The model is **ResNet50**, which already knows basic shapes and edges from millions of everyday photos.
+The authors add new layers on top so it outputs **1100 scores, one per PUF**.
+
+### 2. Prepare the images
+Each time an image is used, it is:
+- **rotated** (0°, 30°, 60° … 330°). Why: in real life a PUF can be photographed at any angle. If the model only ever saw PUFs upright, it would fail on a tilted photo.  
+- given **random noise**
+- **cleaned** (background removed, brightness fixed)
+- resized to **448×448**. The image shrinks from 768×768 to 448×448 pixels and smaller images make training faster.  
+
+This teaches the model to recognize a PUF from any angle, not memorize one photo.
+
+### 3. Learn: guess → check → adjust
+Images are given to the model in groups of 32. For each group:
+
+| Step | Code | What happens |
+|---|---|---|
+| Guess | `pre = classNet(imgs)` | Model gives 1100 scores per image |
+| Check | `loss = criterion(pre, labels)` | Measures how wrong the guesses are |
+| Adjust | `loss.backward()` + `optimizer.step()` | Slightly changes the model's numbers to be less wrong |
+
+This repeats **about 85,000 times** (2500 epochs × 34 groups).
+The adjustments get slightly smaller each epoch, so learning becomes more careful over time.
+
+### 4. Check and save
+- Every **10 epochs**: measure accuracy and save it to a CSV file.
+- Every **100 epochs**: save the model as a `.pth` file.
+
+### Result of my run
+- Loss: **7.0 → 0.4** (lower = better)
+- Accuracy: **0% → 98%**
+- Time: about **8.3 hours** on an RTX 3060
+- Final model: `results/class_init_mine/class_init_2500.pth`
