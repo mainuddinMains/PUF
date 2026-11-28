@@ -83,6 +83,9 @@ Every PUF is saved 4 times, from raw to cleaned:
 | **Candidate** | 1100 – 1299 | 200 | **Added later** without full retraining |
 | **Fake** | 1650 – 2199 | 550 | **Never registered.** The system should reject them |
 
+The highest number is 2199, but the 350 numbers from 1300 to 1649 have no images. I checked the data/all/ folder: files go from 0.jpg to 1299.jpg, then jump straight to 1650.jpg. So the numbers are names, not a count.  
+<img width="267" height="146" alt="image" src="https://github.com/user-attachments/assets/755c0c1f-47b7-43e6-9c1a-f07695d856b5" />
+
 The list of which PUF belongs to which group is in `data/annotations/` (`train.json`, `candidate.json`, `fake.json`).
 
 ### In one line
