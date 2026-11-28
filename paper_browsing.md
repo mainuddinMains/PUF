@@ -20,3 +20,14 @@ About 8–10 hours for 2500 epochs, at roughly 10 seconds per epoch. I stopped a
 A .pth file is saved every 100 epochs in results/class_init_mine/.  
 Accuracy will sit near 0% for the first couple of hundred epochs. That's normal: the authors' log shows only about 9% at epoch 239, 55% at epoch 489, and 99% around epoch 2000–2500.  
 It keeps running even if you close VS Code. It stops if the computer shuts down, sleeps or restarts, so keep it powered on.   
+
+
+## My training results
+
+| Epoch | 239 | 489 | 739 | 989 | 1489 | 1989 | 2489 |
+|---|---|---|---|---|---|---|---|
+| **My accuracy** | 6% | 30% | 56% | 75% | 88% | 91% | **97.8%** |
+| Authors' accuracy | 9% | 56% | 77% | 83% | 96% | 99% | 99.4% |
+
+- **Final accuracy:** about 98% on training images and about 90% on the validation check. The authors got about 99% on both. My model learned a bit more slowly, but it reached a similar level.
+- **Trained model:** 25 `.pth` files saved in `results/class_init_mine/`, one every 100 epochs. The final one is `class_init_2500.pth`.
