@@ -59,5 +59,34 @@ The "dynamic" part of the paper's title means new PUFs can be added later withou
 - **`data/`** has 1850 PUF images in four versions: `all_rgb` (original color), `all` (grayscale), `all_no_bg` (background removed) and `all_render_bg` (fully preprocessed), plus JSON annotations.
 - **`results/`** has training and validation loss CSVs and the test-result CSVs (top‑1 to top‑5, with and without FSIM). No trained model weights (`.pth`) are included.
 
+  ## The data
+
+### What is a PUF image?
+Each PUF is a **circle filled with random blobs**. No two PUFs have the same blob pattern, so the pattern works like a **fingerprint**.
+
+There are **1850 PUFs** in total. Each one is a 768×768 image named by its number, e.g. `5.jpg` is PUF #5.
+
+### 4 versions of every image
+Every PUF is saved 4 times, from raw to cleaned:
+
+| Folder | Looks like | Used for |
+|---|---|---|
+| `data/all_rgb/` | Original color photo | Making test images |
+| `data/all/` | Black & white | **Training the model** |
+| `data/all_no_bg/` | Black & white, background removed | Not used |
+| `data/all_render_bg/` | Background removed + brightness fixed | **Checking matches (FSIM)** |
+
+### 3 groups of PUFs
+| Group | PUF numbers | How many | Role |
+|---|---|---|---|
+| **Train** | 0 – 1099 | 1100 | The model **learns** these |
+| **Candidate** | 1100 – 1299 | 200 | **Added later** without full retraining |
+| **Fake** | 1650 – 2199 | 550 | **Never registered.** The system should reject them |
+
+The list of which PUF belongs to which group is in `data/annotations/` (`train.json`, `candidate.json`, `fake.json`).
+
+### In one line
+1100 PUFs to learn, 200 to add later, and 550 fakes to reject.
+
 # Let's understand how the model gets trained 
 
