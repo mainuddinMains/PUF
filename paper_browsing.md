@@ -99,8 +99,15 @@ Installed PyTorch 1.12.1 with GPU support, so training on your RTX 3060.
 
   ## How the model is trained
 
-The script `train_class_only_init.py` teaches the model to recognize 1100 PUFs.
-
+The script `train_class_only_init.py` teaches the model to recognize 1100 PUFs.  
+Training uses **5 files**. `train_class_only_init.py` is the main one and calls the others.  
+```text
+train_class_only_init.py   ← the "boss": runs everything
+ ├── config.py             ← where files are
+ ├── Dataloader.py         ← loads and prepares images
+ │    └── render_bg.py     ← cleans each image
+ └── classification.py     ← builds the model
+```
 ### 1. Start with a pre-trained model
 The model is **ResNet50**, which already knows basic shapes and edges from millions of everyday photos.
 The authors add new layers on top so it outputs **1100 scores, one per PUF**.
@@ -135,3 +142,66 @@ The adjustments get slightly smaller each epoch, so learning becomes more carefu
 - Accuracy: **0% → 98%**
 - Time: about **8.3 hours** on an RTX 3060
 - Final model: `results/class_init_mine/class_init_2500.pth`
+
+
+## Which code does what (training from the beginning)
+
+### 1. `config.py`: where files are
+| Code_Lines | What it does |
+|---|---|
+| 8 | `TRAIN_PATH`: where `train.json` is (list of 1100 training PUFs) |
+| 17 | `ORI_SAVE_ALL`: the image folder `data/all/` |
+| 26 | `MODEL_SAVE_CLASS_INIT`: default folder for saving results |
+| 33 | `local_path`: fixes the authors' `/srv/yanke/...` image paths (added by me) |
+
+### 2. `Dataloader.py`: loads and prepares images
+Done by the class `CLassOnlyDataset` (line 363).
+
+| Code_Lines | What it does |
+|---|---|
+| 365-388 | Reads `train.json`: each PUF's image path and label (its number) |
+| 390-399 | Rotation angles: training 0°, 30° … 330°, validation 1°, 3°, 5° … |
+| 411-443 | Prepares one image: **load → rotate → add noise → clean → resize** |
+
+### 3. `render_bg.py`: cleans each image
+| Code-Lines | What it does |
+|---|---|
+| 15-33 | `processing`: gray background → black, blobs → bright white |
+
+### 4. `classification.py`: builds the model
+| Code_Lines | What it does |
+|---|---|
+| 90-137 | `Bottleneck`: one building block of ResNet50 |
+| 139-216 | `ResNet`: the full model made from those blocks |
+| 218-226 | `modify`: the authors' changes, adding `conv0`, `fc` and `classifier` (1100 outputs) |
+| 243-275 | `_forward_impl`: path of an image through the model → 1100 scores |
+| 414-434 | `Resnet50`: **the class actually used**, which loads ImageNet weights then calls `modify` |
+
+> Note: the training script imports `Resnet50` under the name `Classification`, so `Classification` there means `Resnet50`.
+
+### 5. `train_class_only_init.py`: runs everything
+| Code_Lines | What it does |
+|---|---|
+| 28-51 | Reads settings (`--num_epochs`, `--batch_size`, …) |
+| 81-104 | Creates the datasets and splits them into batches of 32 |
+| 112 | Builds the model |
+| 130-131 | Sets up the optimizer (Adam) and learning-rate scheduler |
+| 137-149 | Epoch loop; every 10th epoch is validation only |
+| 154-176 | **Learning:** guess → check loss → `backward()` → `step()` |
+| 185 | Lowers the learning rate slightly |
+| 197-258 | Measures accuracy and writes it to CSV files |
+| 261-265 | Saves the model as `.pth` every 100 epochs |
+
+### One training step
+1. `train_class_only_init.py` asks for 32 images.
+2. `Dataloader.py` loads, rotates, adds noise, cleans (`render_bg.py`) and resizes them.
+3. `classification.py` turns each image into 1100 scores.
+4. `train_class_only_init.py` checks how wrong the scores are and adjusts the model.
+5. Repeat about 85,000 times.  
+   
+## How they work together during one step
+train_class_only_init.py asks for a batch of 32 images.  
+Dataloader.py loads each image (finding it via config.py), rotates it, adds noise, cleans it with render_bg.py, and resizes it.    
+classification.py runs the batch through the model and returns 1100 scores per image.  
+train_class_only_init.py checks how wrong the scores are and adjusts the model.  
+Repeat about 85,000 times.  
