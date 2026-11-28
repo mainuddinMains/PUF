@@ -191,17 +191,10 @@ Done by the class `CLassOnlyDataset` (line 363).
 | 185 | Lowers the learning rate slightly |
 | 197-258 | Measures accuracy and writes it to CSV files |
 | 261-265 | Saves the model as `.pth` every 100 epochs |
-
-### One training step
-1. `train_class_only_init.py` asks for 32 images.
-2. `Dataloader.py` loads, rotates, adds noise, cleans (`render_bg.py`) and resizes them.
-3. `classification.py` turns each image into 1100 scores.
-4. `train_class_only_init.py` checks how wrong the scores are and adjusts the model.
-5. Repeat about 85,000 times.  
    
 ## How they work together during one step
-train_class_only_init.py asks for a batch of 32 images.  
-Dataloader.py loads each image (finding it via config.py), rotates it, adds noise, cleans it with render_bg.py, and resizes it.    
-classification.py runs the batch through the model and returns 1100 scores per image.  
-train_class_only_init.py checks how wrong the scores are and adjusts the model.  
-Repeat about 85,000 times.  
+1. `train_class_only_init.py` asks for a batch of 32 images.  
+2. `Dataloader.py` loads each image (finding it via config.py), rotates it, adds noise, cleans it with render_bg.py, and resizes it.    
+3. `classification.py` runs the batch through the model and returns 1100 scores per image.  
+4. `train_class_only_init.py` checks how wrong the scores are and adjusts the model.  
+5. Repeat about 85,000 times.  
