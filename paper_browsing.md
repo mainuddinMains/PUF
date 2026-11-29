@@ -335,6 +335,46 @@ At the end it prints the **accuracy**: how many test images were recognized corr
 | 4. Make test set | Writing the exam | Test images + answer key |
 | 5. Run test | Taking the exam | Guesses, scores and accuracy |
 
+# Output
+
+<img width="550" height="217" alt="image" src="https://github.com/user-attachments/assets/66aac60b-c667-4f12-b5b6-72841d34cfbe" />
+
+## My test results
+
+Tested with 500 photos: **400 real PUFs** (20 PUFs × 20 photos) and **100 fake PUFs** (5 fakes × 20 photos).
+Step 5 took about **1 hour** on an RTX 3060.
+
+### Output
+```
+========== SUMMARY ==========
+Registered PUF images tested: 400
+  model 1st guess correct:                  92.50 %
+  model 1st guess correct and >70% sure:    84.75 %
+  correct PUF somewhere in top 5:           99.75 %
+  FSIM pick (from top 5) correct:           99.75 %
+Fake PUF images tested: 100
+  model <=70% sure (could be rejected):     33.00 %
+Per-image results saved to: results/test_mine/test_results.csv
+```
+
+### What each line means
+| Line | Result | Meaning |
+|---|---|---|
+| Registered PUF images tested | 400 | Photos of real PUFs tested |
+| model 1st guess correct | **92.50%** | The model's first guess was right (about 9 out of 10) |
+| model 1st guess correct and >70% sure | 84.75% | Right **and** confident; sometimes it was right but unsure |
+| correct PUF somewhere in top 5 | 99.75% | The right PUF was among the model's 5 guesses |
+| FSIM pick (from top 5) correct | **99.75%** | FSIM picked the right one = **the system's final answer** |
+| Fake PUF images tested | 100 | Photos of fake PUFs tested |
+| model <=70% sure | 33.00% | The model was unsure for only 33% of fakes, so **the model alone can't spot most fakes** |
+| Per-image results saved to | – | Detailed result for every photo (one row per photo) |
+
+### What it shows
+- **Model alone:** 92.5% correct
+- **Model + FSIM:** 99.75% correct, because FSIM fixes most of the model's mistakes
+- **Fakes:** the model can't tell they're fake, but **FSIM can**. Real PUFs score about **0.9**, fakes score **below 0.5**.
+
+> The authors' line `train accuracy is: % 67.8` counts every fake as wrong, so it looks lower. The summary above gives a clearer picture.
 
 ## Technologies used
 
