@@ -336,6 +336,46 @@ At the end it prints the **accuracy**: how many test images were recognized corr
 | 5. Run test | Taking the exam | Guesses, scores and accuracy |
 
 
+## Technologies used
+
+This project combines **deep learning** and **image processing**, all written in **Python**.
+
+### Main technologies
+| Technology | What it is | Used for |
+|---|---|---|
+| **Python** (3.9) | Programming language | All the code |
+| **PyTorch** | Deep learning library | Building, training and running the model |
+| **torchvision** | PyTorch's image add-on | Resizing images, ResNet50 pre-trained weights |
+| **CUDA** (NVIDIA GPU) | Lets PyTorch run on the graphics card | Fast training and testing (I used RTX 3060)|
+| **scikit-image** | Image processing library | Loading, rotating, adding noise, brightness changes |
+| **OpenCV** (`cv2`) | Image processing library | Brightness histogram in the cleanup step |
+| **NumPy** | Math with arrays of numbers | Images are handled as number arrays |
+| **piq** | Image quality library | Computing **FSIM** similarity |
+| **Pillow** (PIL) | Image library | Converting images for PyTorch |
+| **Matplotlib / pandas** | Charts and tables | Plotting results |
+| **JSON / CSV** | File formats | Answer keys (`.json`) and results (`.csv`) |
+
+### Machine learning techniques
+| Technique | Meaning in this project |
+|---|---|
+| **CNN** (Convolutional Neural Network) | The type of model that learns patterns in images |
+| **ResNet50** | The specific CNN design used, 50 layers deep |
+| **Transfer learning** | Starting from a model already trained on everyday photos (ImageNet) |
+| **Data augmentation** | Randomly rotating and adding noise to images during training |
+| **Cross-entropy loss + Adam optimizer** | How the model measures its mistakes and adjusts itself |
+| **Top-k classification** | Taking the model's 5 best guesses |
+| **FSIM** | Checking a match by comparing image structure |
+| **Incremental learning** | Adding new PUFs by retraining only the last layer |
+
+### Tools used for setup in the lab machine
+| Tool | Used for |
+|---|---|
+| **uv** + **venv** | Creating the separate Python 3.9 environment (`.venv/`) |
+| **git** | Tracking changes to the code |
+| **VS Code** | Editing and running the code |
+
+**In one line:** Python + PyTorch for deep learning, scikit-image + OpenCV for image processing, and piq for the FSIM check, all running on an NVIDIA GPU.
+
 # What was missing and change 
 ## Changes made to the original code
 
