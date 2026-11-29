@@ -334,3 +334,28 @@ At the end it prints the **accuracy**: how many test images were recognized corr
 |---|---|---|
 | 4. Make test set | Writing the exam | Test images + answer key |
 | 5. Run test | Taking the exam | Guesses, scores and accuracy |
+
+
+# What was missing and change 
+## Changes made to the original code
+
+Code was changed in **6 files** (about 80 lines added, 19 changed).
+The **model and the training method are unchanged**.
+
+| File | What was changed | Changes the results? |
+|---|---|---|
+| `train_class_only_init.py` | Added `--save_dir` and `--num_workers` | No: only where files are saved, and speed |
+| `config.py` | Added `local_path`, which fixes the authors' `/srv/yanke/...` paths | No: only where images are found |
+| `PixelWiseSim.py` | The missing `SimISSM` import no longer crashes the script | No: that code wasn't used |
+| `generate_test_set.py` | Options to pick a sample of PUFs, create folders, and save rotated images correctly | No: same kinds of test images, just fewer |
+| `test_all_pipeline.py` | Removed missing imports, read `"PUF"` from the answer key, added `--result_csv` and a summary | No: the authors' accuracy line is still there; the summary is extra |
+| `Dataloader.py` (test images only) | Test images are converted to black & white and cleaned before the model sees them | **Yes**: the one real behavior change |
+
+### About the one real change
+The authors' test code fed **color, uncleaned** images into a model trained on **black & white, cleaned** images, and it crashed.
+The test images now go through the same cleanup as training.
+The authors' real test setup was probably slightly different, but this is the closest match to how the model was trained.
+
+### How to see or undo the changes
+- See every changed line: `git diff`
+- Undo everything: `git checkout -- .` (training and testing would then stop working again)
