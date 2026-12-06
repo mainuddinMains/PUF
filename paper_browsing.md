@@ -22,6 +22,7 @@ Accuracy will sit near 0% for the first couple of hundred epochs. That's normal:
 It keeps running even if you close VS Code. It stops if the computer shuts down, sleeps or restarts, so keep it powered on.   
 
 
+# My run of the PUF authentication project
 ## My training results
 
 | Epoch | 239 | 489 | 739 | 989 | 1489 | 1989 | 2489 |
@@ -31,6 +32,86 @@ It keeps running even if you close VS Code. It stops if the computer shuts down,
 
 - **Final accuracy:** about 98% on training images and about 90% on the validation check. The authors got about 99% on both. My model learned a bit more slowly, but it reached a similar level.
 - **Trained model:** 25 `.pth` files saved in `results/class_init_mine/`, one every 100 epochs. The final one is `class_init_2500.pth`.
+
+## Setup
+- GPU: RTX 3060 (12 GB)
+- Python 3.9 virtual environment in `.venv/` (made with `uv`)
+- torch 1.12.1 + CUDA 11.3
+
+## Step 1: Train the base model (1100 PUFs)
+
+```bash
+python train_class_only_init.py --num_epochs 2500 --batch_size 32 --num_workers 12 --save_dir results/class_init_mine
+```
+
+- Took about 8 hours (~10 s per epoch)
+- Result: **~98% train accuracy, ~90% validation accuracy**
+- Final model: `results/class_init_mine/class_init_2500.pth`
+
+**Problem I hit:** the first attempt got stuck (loss flat at ~7.00 for 650 epochs).
+The images are divided by 255 twice, so the input values are very small (0 to 0.004).
+Restarting the training fixed it.
+
+## Step 2: Generate a test set
+
+```bash
+python generate_test_set.py --n_real 20 --n_fake 5 --out_dir data/all_test_mine
+```
+
+- 20 real PUFs + 5 fake PUFs, 20 images each (10 rotated, 10 brightness-changed)
+- 500 test images in total
+
+## Step 3: Test the base model
+
+```bash
+python test_all_pipeline.py --load_model results/class_init_mine/class_init_2500.pth --num_classes 1100 --result_csv results/test_mine/test_results.csv
+```
+
+| Measure | Result |
+|---|---|
+| Model's 1st guess correct | 92.5% |
+| Correct PUF in top 5 guesses | 99.75% |
+| FSIM pick (from top 5) correct | 99.75% |
+
+**Detecting fakes:**
+- Using model confidence (> 0.7) only rejected **33%** of fakes
+- Using FSIM similarity with a cutoff of **0.5** separated real from fake **perfectly**
+  - real PUFs: lowest FSIM = 0.554
+  - fake PUFs: highest FSIM = 0.474
+
+## Step 4: Add 200 new PUFs without full retraining
+
+The big network is frozen; only the last layer is retrained for each new PUF.
+
+```bash
+python extract_features.py
+python train_class_only_add.py --a_n_classes 200 --lr 0.001 --acc_thre 95 --new_thre 90 --num_epochs 300 --batch_size 2000 --save_dir results/class_add_mine
+```
+
+- Feature extraction: ~30 minutes (one-time)
+- Adding 200 PUFs one by one: ~4.5 hours (~80 s per PUF on average)
+- Final model: `results/class_add_mine/class_add_1300.pth` (knows 1300 PUFs)
+
+| PUFs | Accuracy on unseen angles |
+|---|---|
+| Original 1100 PUFs | 97.5% |
+| New 200 PUFs | 87.0% |
+
+**Problems I fixed compared to the original code:**
+1. **New PUF won every image:** the original starting weights (0.01) made the new PUF
+   beat every old PUF, and accuracy dropped to 1%. Fixed by starting the new PUF at
+   the average of the old PUFs' weights.
+2. **New PUF was ignored:** a new PUF has only 12 training images vs 180 for each
+   old PUF, so it stayed at 0%. Fixed by repeating its images 15 times.
+3. **Stopping rule:** the original rule only checks overall accuracy, which can pass
+   even if the new PUF is never recognized. Added a check on the new PUF itself.
+
+**Why new PUFs are weaker (87%):** each new PUF is trained on only 12 angles
+(every 30°), so it is less accurate at angles in between.
+
+## Next steps
+- [ ] Test the 1300-PUF model with test images of the new PUFs
+- [ ] Try training new PUFs with more angles (e.g. 36 instead of 12)
 
 # What it does
 
