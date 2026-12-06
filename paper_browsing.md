@@ -113,6 +113,24 @@ python train_class_only_add.py --a_n_classes 200 --lr 0.001 --acc_thre 95 --new_
 - [ ] Test the 1300-PUF model with test images of the new PUFs
 - [ ] Try training new PUFs with more angles (e.g. 36 instead of 12)
 
+### Why I test a sample, not every PUF
+Each test photo takes about **7 seconds**, mostly for the FSIM step.
+Testing photos of every PUF would take much longer:
+
+| Test | Photos | Time |
+|---|---|---|
+| My test (sample of 25 PUFs) | 500 | ~1 hour |
+| 1 photo of every PUF (all 1300) | 1,300 | ~2½ hours |
+| 20 photos of every PUF (all 1300) | 26,000 | ~50 hours |
+| Authors' full test (1,850 PUFs incl. fakes × 20 photos) | 37,000 | ~72 hours |
+
+- **Photos** = number of PUFs × photos per PUF
+- **Time** = photos × 7 seconds
+- The time per photo does **not** grow when more PUFs are registered, because FSIM only checks the model's **top 5** guesses.
+- Each photo is still compared against **all** registered PUFs, so a random sample gives a fair estimate of how well the whole model works.
+
+The authors' `generate_test_set.py` makes test photos for **every** PUF. I added `--n_real` and `--n_fake` to pick a random sample instead, so the test finishes in about 1 hour.
+
 # What it does
 
 A **PUF (Physical Unclonable Function)** is a physical pattern, here a random fractal, that can't be copied. Each one acts as a unique fingerprint. The code photographs these patterns and checks whether a new photo matches a registered PUF, and which one. It works in two stages:
