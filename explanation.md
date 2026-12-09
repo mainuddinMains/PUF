@@ -22,7 +22,97 @@ Everything is saved in [ PUF_최종결과]( PUF_최종결과).
 ⬇️
 ### Evaluate generated keys
 *Graphs · heatmaps · population charts · Hamming distance distributions . puf_plots.py*
- 
+# running output on CPU thread 1 , thread 20, and GPU
+```text
+===== CPU 1 thread =====
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과
+===== CPU 20 threads =====
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과
+===== GPU =====
+[GPU] extract_key -> puf_extract_gpu.extract_key (CuPy)
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과
+===== Times =====
+Started: Tue Dec  8 03:35:08 PM CST 2026
+== CPU 1 thread (warm-up)
+CPU 1 thread run 1: 2673.6 s
+CPU 1 thread run 2: 2651.3 s
+CPU 1 thread run 3: 2660.3 s
+== CPU 20 threads (warm-up)
+CPU 20 threads run 1: 402.3 s
+CPU 20 threads run 2: 401.9 s
+CPU 20 threads run 3: 402.0 s
+== GPU (warm-up)
+GPU run 1: 61.1 s
+GPU run 2: 61.5 s
+GPU run 3: 61.3 s
+Finished: Tue Dec  8 07:03:21 PM CST 2026
+
+Run              Median     Speed-up
+CPU 1 thread       2660.3 s     1.0x
+CPU 20 threads      402.0 s     6.6x
+GPU                  61.3 s    43.4x
+```
+
 # run_all.py *coordinates the entire pipeline.*
 
 # Input Images
