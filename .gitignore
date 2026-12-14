@@ -1,0 +1,6 @@
+.venv/
+.venv_broken_copy/
+__pycache__/
+*.pyc
+.DS_Store
+PUF_최종결과/_plt.png

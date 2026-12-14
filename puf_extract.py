@@ -15,14 +15,15 @@ puf_extract.py  —  [1] 이미지 → PUF 키 추출  (방식4: 격자고정 20
 
 공개 함수
   list_images(dir=None)        -> [(이름, 경로), ...]     # 입력 폴더 자동 탐색
-  extract_key(raw_bgr)         -> (key, cells, info)     # numpy 이미지 1장 → 키
+  extract_key(raw_bgr, ops)    -> (key, cells, info)     # numpy 이미지 1장 → 키
+  set_backend("cpu"|"gpu")     -> 무거운 연산을 OpenCV(CPU) / CuPy(GPU) 로 전환
   extract_from_file(path)      -> (key, cells, info)     # 파일 경로 → 키
   extract_all(dir=None)        -> (keys, raws, metas)    # 폴더 전체 일괄 처리
   render_tricolor(key)         -> BGR 이미지
   render_spots(img,cells,key)  -> BGR 오버레이(스캔라인+동그라미)
 
 CLI:  py puf_extract.py            # 입력 폴더 전체 추출 → PUF_최종결과/ 저장
-의존: numpy, opencv-python
+의존: numpy, opencv-python   (GPU 모드만 cupy 필요 → puf_extract_gpu.py)
 """
 import os, csv, json
 import numpy as np
@@ -34,6 +35,8 @@ import cv2
 N          = 20            # 격자 크기 (20x20 고정 map)
 CANON_SIDE = 3024          # 크롭 정사각형 리사이즈 크기
 DENOISE_H  = 7             # [A] fastNlMeans 강도
+NLM_TEMPLATE = 7           # [A] fastNlMeans 템플릿(패치) 창 크기
+NLM_SEARCH   = 21          # [A] fastNlMeans 탐색 창 크기
 SMOOTH_SIG = 5             # [A] Gaussian smoothing σ
 BG_SIG     = 80            # [B] 배경 추정 blur σ
 FLOOR      = 14            # [C] 스팟 최소 국소대비
@@ -104,10 +107,64 @@ def list_images(input_dir=None):
 
 
 # ===========================================================================
+# 연산 백엔드 : 파이프라인 중 무거운 연산 4가지만 바꿔 끼움
+#   CpuOps  = OpenCV (기본)
+#   GpuOps  = puf_extract_gpu.py (CuPy). CPU와 비트 단위로 같은 결과 (verify_gpu.py로 확인)
+# 파이프라인 [A]~[D] 는 아래 한 벌뿐이며, 두 백엔드가 같이 사용함.
+# ===========================================================================
+class CpuOps:
+    name = "CPU (OpenCV)"
+    xp = np                                   # 배열 모듈 (GPU 백엔드는 cupy)
+
+    @staticmethod
+    def to_device(a):                         # CPU: 그대로 (GPU: numpy → GPU 메모리)
+        return a
+
+    @staticmethod
+    def to_host(a):                           # CPU: 그대로 (GPU: GPU 메모리 → numpy)
+        return a
+
+    @staticmethod
+    def denoise(img, h, h_color, template, search):
+        return cv2.fastNlMeansDenoisingColored(img, None, h, h_color, template, search)
+
+    @staticmethod
+    def blur(gray, sigma):
+        return cv2.GaussianBlur(gray, (0, 0), sigma)
+
+    @staticmethod
+    def morph_close(binar, k):
+        se = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+        return cv2.morphologyEx(binar, cv2.MORPH_CLOSE, se)
+
+    @staticmethod
+    def morph_open(binar, k):
+        se = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+        return cv2.morphologyEx(binar, cv2.MORPH_OPEN, se)
+
+
+OPS = CpuOps                                  # 현재 백엔드 (set_backend 로 변경)
+
+
+def set_backend(name):
+    """'cpu' 또는 'gpu'. 이후 모든 extract_key 호출에 적용
+    (원본 추출 + puf_metrics.intra_hd 의 섭동 복사본까지)."""
+    global OPS
+    if name == "gpu":
+        import puf_extract_gpu                # cupy 는 GPU 모드에서만 필요
+        OPS = puf_extract_gpu.GpuOps
+    elif name == "cpu":
+        OPS = CpuOps
+    else:
+        raise ValueError("backend must be 'cpu' or 'gpu': %r" % name)
+    return OPS
+
+
+# ===========================================================================
 # [A] 전처리  +  [B] 스팟강조
 # ===========================================================================
-def preprocess(raw):
-    """반환: (정사각 BGR, field_mask, contrast). [A]크롭·smoothing + [B]배경제거."""
+def crop_square(raw):
+    """[A] 원형시야 내접 정사각 크롭 → CANON_SIDE 리사이즈 (BGR, 항상 CPU)."""
     gray0 = cv2.cvtColor(raw, cv2.COLOR_BGR2GRAY)
     _, th = cv2.threshold(cv2.GaussianBlur(gray0, (5, 5), 0), 0, 255,
                           cv2.THRESH_BINARY + cv2.THRESH_OTSU)
@@ -118,27 +175,36 @@ def preprocess(raw):
     half = int(r * 0.96 / (2 ** 0.5))                       # 내접 정사각형 반변
     x0, y0 = max(0, int(cx - half)), max(0, int(cy - half))
     x1, y1 = min(raw.shape[1], int(cx + half)), min(raw.shape[0], int(cy + half))
-    img = cv2.resize(raw[y0:y1, x0:x1], (CANON_SIDE, CANON_SIDE), interpolation=cv2.INTER_CUBIC)
-    img = cv2.fastNlMeansDenoisingColored(img, None, DENOISE_H, DENOISE_H, 7, 21)
-    field_mask = np.full((CANON_SIDE, CANON_SIDE), 255, np.uint8)
+    return cv2.resize(raw[y0:y1, x0:x1], (CANON_SIDE, CANON_SIDE), interpolation=cv2.INTER_CUBIC)
 
-    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    sm = cv2.GaussianBlur(gray, (0, 0), SMOOTH_SIG)         # [A] smoothing
-    bg = cv2.GaussianBlur(sm, (0, 0), BG_SIG)               # [B] 조명 배경
-    contrast = np.clip(bg.astype(np.int16) - sm.astype(np.int16), 0, 255).astype(np.uint8)
+
+def preprocess(raw, ops=None):
+    """반환: (정사각 BGR, field_mask, contrast). [A]크롭·smoothing + [B]배경제거.
+    img 는 numpy, field_mask·contrast 는 백엔드 배열 (CPU: numpy, GPU: cupy)."""
+    ops = ops or OPS
+    xp = ops.xp
+    img = crop_square(raw)
+    img = ops.denoise(img, DENOISE_H, DENOISE_H, NLM_TEMPLATE, NLM_SEARCH)
+    field_mask = xp.full((CANON_SIDE, CANON_SIDE), 255, xp.uint8)
+
+    gray = ops.to_device(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY))
+    sm = ops.blur(gray, SMOOTH_SIG)                         # [A] smoothing
+    bg = ops.blur(sm, BG_SIG)                               # [B] 조명 배경
+    contrast = xp.clip(bg.astype(xp.int16) - sm.astype(xp.int16), 0, 255).astype(xp.uint8)
     return img, field_mask, contrast
 
 
 # ===========================================================================
 # [C] 스팟 검출
 # ===========================================================================
-def detect_spots(contrast, field_mask):
-    """반환: (스팟 리스트[{cx,cy,area,w}], 이진영상). 큰 스팟도 한 덩어리 = 1개."""
-    binar = ((contrast > FLOOR).astype(np.uint8) * 255) & field_mask
-    binar = cv2.morphologyEx(binar, cv2.MORPH_CLOSE,
-                             cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (CLOSE_K, CLOSE_K)))
-    binar = cv2.morphologyEx(binar, cv2.MORPH_OPEN,
-                             cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (OPEN_K, OPEN_K)))
+def detect_spots(contrast, field_mask, ops=None):
+    """반환: (스팟 리스트[{cx,cy,area,w}], 이진영상 numpy). 큰 스팟도 한 덩어리 = 1개."""
+    ops = ops or OPS
+    xp = ops.xp
+    binar = ((contrast > FLOOR).astype(xp.uint8) * 255) & field_mask
+    binar = ops.morph_close(binar, CLOSE_K)                 # 큰 스팟 구멍 메움
+    binar = ops.morph_open(binar, OPEN_K)                   # 점 노이즈 제거
+    binar = ops.to_host(binar)
     n, lab, stats, cent = cv2.connectedComponentsWithStats(binar, 8)
     spots = []
     for i in range(1, n):
@@ -181,10 +247,10 @@ def build_key(spots, side):
 # ===========================================================================
 # 공개 진입점
 # ===========================================================================
-def extract_key(raw):
-    """numpy BGR 이미지 1장 → (key, cells, meta)."""
-    img, fm, contrast = preprocess(raw)
-    spots, _ = detect_spots(contrast, fm)
+def extract_key(raw, ops=None):
+    """numpy BGR 이미지 1장 → (key, cells, meta). ops 생략 시 현재 백엔드(OPS)."""
+    img, fm, contrast = preprocess(raw, ops)
+    spots, _ = detect_spots(contrast, fm, ops)
     key, cells, cw, t1, t2 = build_key(spots, img.shape[0])
     meta = dict(n_spots=len(spots), size_thr=[round(t1, 1), round(t2, 1)],
                 bit_pct={v: round(float((key == v).mean() * 100), 2) for v in (0, 1, 2)})

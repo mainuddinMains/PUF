@@ -1,0 +1,256 @@
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과
+[GPU] extract_key -> puf_extract_gpu.extract_key (CuPy)
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과
+[GPU] extract_key -> puf_extract_gpu.extract_key (CuPy)
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과
+[GPU] extract_key -> puf_extract_gpu.extract_key (CuPy)
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과
+[GPU] extract_key -> puf_extract_gpu.extract_key (CuPy)
+입력 폴더 : /home/mains/Documents/PUF/PUF_GPU/input img
+이미지     : 4장  (Sample1, sample2, sample3, sample4)
+
+[1] 이미지 → 키 추출
+   Sample1        spots=460  thr=[39.7, 58.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample2        spots=436  thr=[29.7, 60.1]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+   sample3        spots=396  thr=[28.5, 51.8]  bits={0: 33.25, 1: 33.25, 2: 33.5}
+   sample4        spots=338  thr=[19.9, 49.4]  bits={0: 33.25, 1: 33.5, 2: 33.25}
+
+[2] 지표 계산 (intra 시뮬 포함, 시간 소요)
+[3] 그림 생성
+
+=== 요약 (이미지 4장) ===
+  Ex/Ey 평균      : 0.952 / 0.896  (이상 1.0)
+  비트 균일도     : 0=33.2%, 1=33.4%, 2=33.3%
+  inter-HD        : 0.663 ± 0.027  (이상 0.667)
+  Pearson         : 0.016  (이상 0)
+  intra-HD (시뮬) : 0.278 ± 0.117  (이상 0)
+  분리도          : 0.385
+
+산출물 -> /home/mains/Documents/PUF/PUF_GPU/PUF_최종결과

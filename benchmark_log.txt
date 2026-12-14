@@ -1,0 +1,19 @@
+Started: Tue Dec  8 03:35:08 PM CST 2026
+== CPU 1 thread (warm-up)
+CPU 1 thread run 1: 2673.6 s
+CPU 1 thread run 2: 2651.3 s
+CPU 1 thread run 3: 2660.3 s
+== CPU 20 threads (warm-up)
+CPU 20 threads run 1: 402.3 s
+CPU 20 threads run 2: 401.9 s
+CPU 20 threads run 3: 402.0 s
+== GPU (warm-up)
+GPU run 1: 61.1 s
+GPU run 2: 61.5 s
+GPU run 3: 61.3 s
+Finished: Tue Dec  8 07:03:21 PM CST 2026
+
+Run              Median     Speed-up
+CPU 1 thread       2660.3 s     1.0x
+CPU 20 threads      402.0 s     6.6x
+GPU                  61.3 s    43.4x
