@@ -1,13 +1,13 @@
 #!/bin/bash
-# benchmark.sh — CPU 1 thread → CPU 20 threads → GPU, one after another.
+# benchmark.sh — CPU 1 thread → CPU all threads → GPU, one after another.
 # Each: 1 warm-up (not counted) + 3 timed runs.
 # Times + summary → benchmark_log.txt   |   program output → run_output.txt
 #
 # Run:   nohup bash benchmark.sh &
 # Watch: tail -f benchmark_log.txt
 
-cd ~/Documents/PUF/PUF_GPU || exit 1
-source .venv/bin/activate
+cd "$(dirname "$0")" || exit 1           # run from the project folder, wherever it is
+[ -f .venv/bin/activate ] && source .venv/bin/activate   # use .venv if there is one
 LOG=benchmark_log.txt
 : > "$LOG"                     # start with an empty log
 : > run_output.txt
@@ -30,8 +30,8 @@ run() {                        # $1 = name, rest = command
 ONE='import cv2; cv2.setNumThreads(1); import run_all; run_all.main()'
 run "CPU 1 thread" env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -c "$ONE"
 
-# ---- 2) CPU, 20 threads (default) ----
-run "CPU 20 threads" python run_all.py
+# ---- 2) CPU, all threads (OpenCV default = all CPU threads; 20 on the machine in benchmark_log.txt) ----
+run "CPU $(nproc) threads" python run_all.py
 
 # ---- 3) GPU (only if run_all.py supports --gpu) ----
 if grep -q -- "--gpu" run_all.py; then
