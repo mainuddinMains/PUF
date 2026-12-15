@@ -111,8 +111,7 @@ Full pipeline, median of 3 runs (20-thread CPU, NVIDIA RTX 3060):
 The GPU code copies OpenCV's integer arithmetic, so keys, metrics and graphs are identical.
 To check this on your machine: `python verify_gpu.py`.
 
-## More
+## More Details
 
 - [explanation.md](explanation.md): how the pipeline, settings, metrics and outputs work
-- [paper_browsing.md](paper_browsing.md): notes on the reference papers and setup
-- [SIFT_algorithm/](SIFT_algorithm/SIFT_algorithm.md): SIFT-based speckle authentication notes
+
