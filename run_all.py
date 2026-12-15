@@ -8,6 +8,7 @@ run_all.py  —  [4] 전체 실행 (추출 → 지표 → 그림)  한 번에
    2) py run_all.py             → 자동으로 전부 처리
 
    py run_all.py --fast         # intra-HD 시뮬레이션 생략(빠름)
+   py run_all.py --gpu          # 무거운 연산을 GPU(CuPy)로 (puf_extract_gpu.py, 결과 동일)
    py run_all.py <폴더경로>      # 다른 폴더의 이미지를 처리
 
 산출 -> PUF_최종결과/
@@ -25,6 +26,10 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     fast = "--fast" in sys.argv
     input_dir = args[0] if args else None
+    if "--gpu" in sys.argv:
+        # 이후 모든 extract_key 호출(원본 4장 + intra-HD 섭동본)이 GPU 연산 사용
+        E.set_backend("gpu")
+        print("[GPU] 연산 백엔드 -> %s" % E.OPS.name)
 
     os.makedirs(E.OUTDIR, exist_ok=True)
     imgs = E.list_images(input_dir)      # None이면 input img/ 폴더 자동 탐색
