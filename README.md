@@ -112,6 +112,5 @@ The GPU code copies OpenCV's integer arithmetic, so keys, metrics and graphs are
 To check this on your machine: `python verify_gpu.py`.
 
 ## More Details
-
 - [explanation.md](explanation.md): how the pipeline, settings, metrics and outputs work
 
