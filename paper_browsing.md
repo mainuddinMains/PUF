@@ -468,6 +468,9 @@ Per-image results saved to: results/test_mine/test_results.csv
 | model <=70% sure | 33.00% | The model was unsure for only 33% of fakes, so **the model alone can't spot most fakes** |
 | Per-image results saved to | – | Detailed result for every photo (one row per photo) |
 
+
+Speed-up from rotating once: 2.14 times
+
 ### What it shows
 - **Model alone:** 92.5% correct
 - **Model + FSIM:** 99.75% correct, because FSIM fixes most of the model's mistakes
@@ -539,3 +542,38 @@ The authors' real test setup was probably slightly different, but this is the cl
 - See every changed line: `git diff`
 - Undo everything: `git checkout -- .` (training and testing would then stop working again)
 
+## 01/01/2027
+# rotation and the image comparission
+```text
+Warm-up photo done. Timing 20 photos...
+  photo 1: original 6.89 s, rotate once 3.24 s
+  photo 2: original 6.89 s, rotate once 3.22 s
+  photo 3: original 6.87 s, rotate once 3.21 s
+  photo 4: original 6.99 s, rotate once 3.31 s
+  photo 5: original 6.92 s, rotate once 3.23 s
+  photo 6: original 6.99 s, rotate once 3.23 s
+  photo 7: original 6.88 s, rotate once 3.24 s
+  photo 8: original 6.90 s, rotate once 3.24 s
+  photo 9: original 6.89 s, rotate once 3.23 s
+  photo 10: original 6.87 s, rotate once 3.23 s
+  photo 11: original 6.84 s, rotate once 3.22 s
+  photo 12: original 6.87 s, rotate once 3.23 s
+  photo 13: original 6.89 s, rotate once 3.24 s
+  photo 14: original 6.87 s, rotate once 3.22 s
+  photo 15: original 6.89 s, rotate once 3.23 s
+  photo 16: original 6.88 s, rotate once 3.21 s
+  photo 17: original 7.16 s, rotate once 3.23 s
+  photo 18: original 6.87 s, rotate once 3.23 s
+  photo 19: original 6.89 s, rotate once 3.24 s
+  photo 20: original 6.92 s, rotate once 3.24 s
+
+Average seconds per photo (20 photos)
+step             original   share   rotate once
+load photo          0.033      0%         0.033
+network             0.004      0%         0.004
+load stored         0.045      1%         0.045
+rotate photo        4.234     61%         0.846
+copy to GPU         0.384      6%         0.098
+FSIM                2.207     32%         2.207
+total               6.908    100%         3.234
+```
